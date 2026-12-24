@@ -78,25 +78,27 @@ export function SponsorPortfolio() {
     const grant = row.grant;
     const terms = row.terms;
     const token = metadataByToken.get(grant.token) ?? fallbackTokenMetadata();
+    const decimals = token.decimals ?? 7;
     const formatAmount = (raw: number) =>
-      `${raw / Math.pow(10, token.decimals ?? 7).toFixed(token.decimals ?? 7)} ${token.symbol ?? "XLM"}`;
+      `${(raw / Math.pow(10, decimals)).toFixed(decimals)} ${token.symbol ?? "XLM"}`;
 
-    // Find the current term (next_term) and its status
+    // Find the current term (next_term) and its status.
     const currentTerm = terms[grant.next_term];
     const status = currentTerm
       ? TERM_STATUS_LABEL[currentTerm.status] ?? currentTerm.status
       : "—";
 
-    // Attested and released timestamps (ISO-8601)
-    const attestedAt = grant.attested_at
-      ? new Date(grant.attested_at * 1000).toISOString()
-      : "";
-    const releasedAt = grant.released_at
-      ? new Date(grant.released_at * 1000).toISOString()
-      : "";
-
-    // Tx hash - try to get from the grant if available, otherwise empty
-    const txHash = grant.tx_hash || "";
+    // Timestamps come from the current term: when the institution attested it
+    // and when its dispute window closes (i.e. release becomes possible). The
+    // read model does not carry a per-grant settlement tx hash.
+    const attestedAt =
+      currentTerm && currentTerm.attested_at > 0
+        ? new Date(currentTerm.attested_at * 1000).toISOString()
+        : "";
+    const windowCloses =
+      currentTerm && currentTerm.release_after > 0
+        ? new Date(currentTerm.release_after * 1000).toISOString()
+        : "";
 
     return [
       grant.grant_id,
@@ -105,8 +107,7 @@ export function SponsorPortfolio() {
       formatAmount(grant.term_amount),
       status,
       attestedAt,
-      releasedAt,
-      txHash,
+      windowCloses,
     ];
   });
 
@@ -120,13 +121,13 @@ export function SponsorPortfolio() {
       "Amount",
       "Status",
       "Attested (ISO-8601)",
-      "Released (ISO-8601)",
-      "Tx Hash",
+      "Release window closes (ISO-8601)",
     ];
-    // @ts-expect-error - ts doesn't know CSV string
-    const csvString = [header, ...csvRows].map((row) =>
-      row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","),
-    ).join("\n");
+    const csvString = [header, ...csvRows]
+      .map((row) =>
+        row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","),
+      )
+      .join("\n");
     // Trigger download
     const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);

@@ -9,7 +9,7 @@ import { EmptyState } from "./EmptyState";
 import { GrantCard, useRoleGrants } from "./RoleGrants";
 import { TxResult } from "./TxResult";
 import { useTokenMetadataMap } from "./useTokenMetadata";
-import { escrowClient } from "@/lib/contracts";
+import { escrowClient, registryClient } from "@/lib/contracts";
 import { api, type Institution } from "@/lib/api";
 import { env } from "@/lib/env";
 import { fallbackTokenMetadata, formatTokenTotals } from "@/lib/token";
@@ -101,7 +101,8 @@ export function InstitutionDashboard() {
     setActionError(null);
     setTxHash(null);
     try {
-      const client = await escrowClient(
+      // The payout address lives on the registry contract, not the escrow.
+      const client = await registryClient(
         address,
         freighterSigner(env.networkPassphrase, address),
       );
@@ -201,7 +202,9 @@ export function InstitutionDashboard() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                const input = e.target.elements.newPayout as HTMLInputElement;
+                const input = e.currentTarget.elements.namedItem(
+                  "newPayout",
+                ) as HTMLInputElement;
                 const newPayout = input.value.trim();
                 if (newPayout && /^G[A-Za-z0-9]{56}$/.test(newPayout)) {
                   updatePayout(newPayout);

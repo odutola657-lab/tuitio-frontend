@@ -18,6 +18,7 @@ interface WalletState {
   connecting: boolean;
   error: string | null;
   connect: () => Promise<void>;
+  wrongNetwork: boolean | null;
 }
 
 const WalletContext = createContext<WalletState>({
@@ -25,6 +26,7 @@ const WalletContext = createContext<WalletState>({
   connecting: false,
   error: null,
   connect: async () => {},
+  wrongNetwork: null,
 });
 
 export function WalletProvider({ children }: { children: ReactNode }) {
@@ -32,6 +34,22 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [wrongNetwork, setWrongNetwork] = useState<boolean | null>(null);
+
+  const checkNetwork = async (addr: string | null) => {
+    if (!addr) {
+      setWrongNetwork(null);
+      return;
+    }
+    try {
+      const details = await freighterApi.getNetworkDetails();
+      const expectedPassphrase =
+        process.env.NEXT_PUBLIC_NETWORK_PASSPHRASE?.trim() ||
+        "Test SDF Network ; September 2015";
+      setWrongNetwork(details.networkPassphrase !== expectedPassphrase);
+    } catch {
+      setWrongNetwork(null);
+    }
+  };
 
   // Restore an already-authorized wallet on mount.
   useEffect(() => {
@@ -108,20 +126,3 @@ export function freighterSigner(networkPassphrase: string, address: string | nul
   };
 }
 
-async function checkNetwork(address: string | null) {
-  if (!address) {
-    setWrongNetwork(null);
-    return;
-  }
-  try {
-    const details = await freighterApi.getNetworkDetails();
-    const expectedPassphrase = process.env.NEXT_PUBLIC_NETWORK_PASSPHRASE?.trim();
-    const isTestnet =
-      expectedPassphrase ||
-      "Test SDF Network ; September 2015";
-    const onTestnet = details.networkPassphrase === isTestnet;
-    setWrongNetwork(!onTestnet);
-  } catch {
-    setWrongNetwork(null);
-  }
-}

@@ -72,11 +72,11 @@ export function InstitutionDashboard() {
     return (
       <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-6">
         <p className="text-amber-300 font-medium">
-          Wrong network — please switch Freighter to "Test SDF Network"
+          Wrong network — please switch Freighter to &ldquo;Test SDF Network&rdquo;
         </p>
         <p className="mt-2 text-neutral-400">
           This app only works on the Stellar testnet. Open Freighter, go to
-          Settings, and select "Test SDF Network". Write actions are disabled
+          Settings, and select &ldquo;Test SDF Network&rdquo;. Write actions are disabled
           until you switch.
         </p>
       </div>
@@ -191,13 +191,12 @@ export function InstitutionDashboard() {
               Only a verified institution can be named in new grants.
             </p>
           )}
-        </div>
         {me.status === "verified" && (
           <div className="mt-4 p-4 rounded-lg border border-neutral-700 bg-neutral-900/50">
             <h3 className="font-medium text-sm mb-3">Update payout address</h3>
             <p className="text-xs text-neutral-400 mb-3">
               Future grants will pay out to this address. Enter a new G-address
-              (starting with G) to update the institution's payout.
+              (starting with G) to update the institution&apos;s payout.
             </p>
             <form
               onSubmit={(e) => {
@@ -234,6 +233,7 @@ export function InstitutionDashboard() {
             </form>
           </div>
         )}
+        </div>
       )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

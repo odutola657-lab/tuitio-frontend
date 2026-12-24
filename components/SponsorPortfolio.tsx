@@ -8,7 +8,7 @@ import { SearchInput } from "./SearchInput";
 import { useTokenMetadataMap } from "./useTokenMetadata";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { grantMatches } from "@/lib/search";
-import { formatTokenTotals } from "@/lib/token";
+import { fallbackTokenMetadata, formatTokenTotals } from "@/lib/token";
 import { shortAddress } from "@/lib/format";
 import { TERM_STATUS_LABEL } from "@/lib/format";
 
@@ -77,7 +77,7 @@ export function SponsorPortfolio() {
   const csvRows = visibleRows.map((row) => {
     const grant = row.grant;
     const terms = row.terms;
-    const token = useTokenMetadata(grant.token);
+    const token = metadataByToken.get(grant.token) ?? fallbackTokenMetadata();
     const formatAmount = (raw: number) =>
       `${raw / Math.pow(10, token.decimals ?? 7).toFixed(token.decimals ?? 7)} ${token.symbol ?? "XLM"}`;
 
